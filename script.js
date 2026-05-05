@@ -1,4 +1,3 @@
-// Product data
 const products = [
   { id: 1, name: "Product 1", price: 10 },
   { id: 2, name: "Product 2", price: 20 },
@@ -7,40 +6,43 @@ const products = [
   { id: 5, name: "Product 5", price: 50 },
 ];
 
-// DOM elements
 const productList = document.getElementById("product-list");
 const cartList = document.getElementById("cart-list");
 const clearCartBtn = document.getElementById("clear-cart-btn");
 
-// Get cart from sessionStorage
+// ✅ DO NOT reset if already exists
 function getCart() {
-  return JSON.parse(sessionStorage.getItem("cart")) || [];
+  const cart = sessionStorage.getItem("cart");
+  return cart ? JSON.parse(cart) : [];
 }
 
-// Save cart to sessionStorage
 function saveCart(cart) {
   sessionStorage.setItem("cart", JSON.stringify(cart));
 }
 
-// Render product list
+// ✅ Render products ONLY ONCE
 function renderProducts() {
-  productList.innerHTML = "";
+  if (productList.children.length > 0) return; // 🔥 important
 
   products.forEach((product) => {
     const li = document.createElement("li");
 
-    li.innerHTML = `
-      ${product.name} - $${product.price}
-      <button class="add-to-cart-btn" data-id="${product.id}">
-        Add to Cart
-      </button>
-    `;
+    const btn = document.createElement("button");
+    btn.textContent = "Add to Cart";
+    btn.setAttribute("data-id", product.id);
+
+    btn.addEventListener("click", () => {
+      addToCart(product.id);
+    });
+
+    li.textContent = `${product.name} - $${product.price} `;
+    li.appendChild(btn);
 
     productList.appendChild(li);
   });
 }
 
-// Render cart list
+// ✅ Render cart from sessionStorage
 function renderCart() {
   const cart = getCart();
   cartList.innerHTML = "";
@@ -52,34 +54,24 @@ function renderCart() {
   });
 }
 
-// Add item to cart
+// ✅ ALWAYS append (do not overwrite)
 function addToCart(productId) {
-  const cart = getCart(); // get existing cart
+  const cart = getCart();
 
   const product = products.find((p) => p.id === productId);
-
   if (product) {
-    cart.push(product); // append (VERY IMPORTANT)
+    cart.push(product); // 🔥 critical
     saveCart(cart);
     renderCart();
   }
 }
 
-// Clear cart
+// ✅ Clear cart properly
 function clearCart() {
-  sessionStorage.removeItem("cart");
+  sessionStorage.setItem("cart", JSON.stringify([]));
   renderCart();
 }
 
-// Event delegation for Add to Cart buttons
-productList.addEventListener("click", function (e) {
-  if (e.target.classList.contains("add-to-cart-btn")) {
-    const id = parseInt(e.target.getAttribute("data-id"));
-    addToCart(id);
-  }
-});
-
-// Clear cart button
 clearCartBtn.addEventListener("click", clearCart);
 
 // Initial render
