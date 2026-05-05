@@ -54,11 +54,12 @@ function renderCart() {
 
 // Add item to cart
 function addToCart(productId) {
-  const cart = getCart();
+  const cart = getCart(); // get existing cart
 
   const product = products.find((p) => p.id === productId);
+
   if (product) {
-    cart.push(product);
+    cart.push(product); // append (VERY IMPORTANT)
     saveCart(cart);
     renderCart();
   }
